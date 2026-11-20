@@ -1,4 +1,6 @@
 "use client";
+import { showcaseCopy } from "@/lib/showcaseCopy";
+import { useShowcase } from "@/components/ShowcaseProvider";
 
 import { useI18n } from "@/lib/i18n";
 import { art } from "@/lib/art";
@@ -10,8 +12,9 @@ import { Reveal } from "./Reveal";
  * life in the gilded oval frame, centred on top, then the heading and the
  * three features as equal centred columns divided by hairlines. */
 export function ValueProps() {
-  const { t } = useI18n();
-  const l = t.landing.valueProps;
+  const { t, lang } = useI18n();
+  const showcase = useShowcase();
+  const l = showcase ? { ...t.landing.valueProps, ...showcaseCopy[lang].values } : t.landing.valueProps;
 
   return (
     <section className="olive-band px-5 py-24 sm:px-10 sm:py-32">

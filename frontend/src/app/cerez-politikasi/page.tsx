@@ -1,3 +1,5 @@
+import { isShowcaseMode } from "@/lib/siteMode";
+import { ShowcaseInformation } from "@/components/ShowcaseInformation";
 import type { Metadata } from "next";
 import { CookiePolicy } from "@/components/legal/docs/CookiePolicy";
 
@@ -7,5 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
+  if (isShowcaseMode()) return <ShowcaseInformation title="Çerez Politikası — Zarify" />;
   return <CookiePolicy />;
 }

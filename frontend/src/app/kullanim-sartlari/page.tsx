@@ -1,3 +1,5 @@
+import { isShowcaseMode } from "@/lib/siteMode";
+import { ShowcaseInformation } from "@/components/ShowcaseInformation";
 import type { Metadata } from "next";
 import { TermsOfUse } from "@/components/legal/docs/TermsOfUse";
 
@@ -7,5 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
+  if (isShowcaseMode()) return <ShowcaseInformation title="Kullanım Şartları — Zarify" />;
   return <TermsOfUse />;
 }

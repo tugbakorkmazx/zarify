@@ -1,4 +1,6 @@
 "use client";
+import { showcaseCopy } from "@/lib/showcaseCopy";
+import { useShowcase } from "@/components/ShowcaseProvider";
 
 import { useI18n } from "@/lib/i18n";
 import { art } from "@/lib/art";
@@ -10,8 +12,9 @@ import { Reveal } from "./Reveal";
  * centred on top, one line of script under it, then the heading and the
  * four steps as equal centred columns. */
 export function HowItWorks() {
-  const { t } = useI18n();
-  const l = t.landing.howItWorks;
+  const { t, lang } = useI18n();
+  const showcase = useShowcase();
+  const l = showcase ? { ...t.landing.howItWorks, ...showcaseCopy[lang].how } : t.landing.howItWorks;
 
   return (
     <section className="paper-ground px-5 py-24 sm:px-10 sm:py-32">

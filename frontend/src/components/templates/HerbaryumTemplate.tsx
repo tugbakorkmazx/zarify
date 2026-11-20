@@ -9,6 +9,7 @@ import { RsvpSection } from "@/components/invitation/RsvpSection";
 import { SiteFooter } from "@/components/invitation/SiteFooter";
 import { useI18n } from "@/lib/i18n";
 import type { InvitationContent } from "@/lib/invitationForm";
+import { engagementCopy } from "@/lib/engagementCopy";
 
 /** The "Herbaryum" template (slug `nikah-tezhibi`, kept so existing invitations still resolve)'s content, decoupled from where the content
  * comes from — a local unpublished draft (see the /sablonlar preview) or a
@@ -22,6 +23,7 @@ import type { InvitationContent } from "@/lib/invitationForm";
  *   never leaks onto a real invitation. */
 export function HerbaryumTemplate({
   eventDate,
+  eventType,
   names,
   dateLine,
   venueLine,
@@ -34,6 +36,7 @@ export function HerbaryumTemplate({
   rsvpClosesAtUtc,
 }: {
   eventDate: Date;
+  eventType?: string;
   names?: string;
   dateLine?: string;
   venueLine?: string;
@@ -48,22 +51,26 @@ export function HerbaryumTemplate({
   /** From the API — the published invitation only. */
   rsvpClosesAtUtc?: string;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const engagement = eventType === "nisan" ? engagementCopy(lang) : undefined;
   const showcase = content === undefined;
 
-  const story = showcase ? t.story.paragraph : content.storyText;
-  const schedule = showcase ? t.schedule.items : content.schedule;
+  const story = showcase ? (engagement?.message ?? t.story.paragraph) : content.storyText;
+  const schedule = showcase ? (engagement?.schedule ?? t.schedule.items) : content.schedule;
   const info = showcase
     ? {
         dressCode: t.info.dressCode.body,
-        giftNote: t.info.giftList.body,
+        giftNote: engagement
+          ? (lang === "tr" ? "Varlığınız en büyük hediyemiz." : "Your presence is our greatest gift.")
+          : t.info.giftList.body,
         accommodationNote: t.info.accommodation.body,
       }
     : content;
 
   return (
     <>
-      <Hero eventDate={eventDate} names={names} dateLine={dateLine} venueLine={venueLine} />
+      <Hero eventDate={eventDate} names={names} dateLine={dateLine} venueLine={venueLine}
+        folio={engagement?.label} invite={engagement?.invitation} />
       {story && <StorySection text={story} />}
       {schedule.length > 0 && <ScheduleSection items={schedule} />}
       <VenueSection mapUrl={mapUrl} name={venueName} address={venueAddress} />

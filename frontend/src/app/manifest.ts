@@ -1,3 +1,4 @@
+import { isShowcaseMode } from "@/lib/siteMode";
 import type { MetadataRoute } from "next";
 
 /** For "Add to Home Screen": the wine Z monogram on ivory (icons generated
@@ -6,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Zarify — Dijital Düğün Davetiyesi",
     short_name: "Zarify",
-    description: "Şablon seçin, bilgilerinizi girin; düğün davetiyesi sayfanız dakikalar içinde hazır olsun.",
+    description: isShowcaseMode() ? "Zarify dijital davetiye tasarımları — tanıtım ve örnek önizlemeler." : "Şablon seçin, bilgilerinizi girin; düğün davetiyesi sayfanız dakikalar içinde hazır olsun.",
     start_url: "/",
     display: "standalone",
     background_color: "#efe8d6",

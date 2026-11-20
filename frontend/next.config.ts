@@ -1,45 +1,23 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants";
+import { buildOriginErrors } from "./build-env";
+import { previewBuildOverrides } from "./preview-build";
+import { resolveSiteMode } from "./src/lib/siteMode";
 
 const isDev = process.env.NODE_ENV === "development";
 
-// NEXT_PUBLIC_* values are baked into the bundle at build time. A production
-// build without them would quietly point every request at localhost (and
-// every share preview at a localhost image), so the build stops instead.
-// `next dev` keeps the localhost defaults from lib/apiUrl.ts.
-const REQUIRED_FOR_BUILD = {
-  NEXT_PUBLIC_API_URL: "the API's public URL, e.g. https://api.zarify.com.tr",
-  NEXT_PUBLIC_SITE_URL: "the site's public URL, e.g. https://zarify.com.tr (used for share-preview images)",
-} as const;
-
-function checkBuildEnv() {
-  const problems = Object.entries(REQUIRED_FOR_BUILD).flatMap(([name, what]) => {
-    const value = process.env[name]?.trim();
-    if (!value) return [`  - ${name} is not set: ${what}`];
-    try {
-      new URL(value);
-      return [];
-    } catch {
-      return [`  - ${name} is not a valid URL: "${value}"`];
-    }
-  });
-  if (problems.length > 0) {
-    throw new Error(
-      `Production build stopped — required environment variables are missing:\n${problems.join("\n")}\n` +
-        "Set them in the build environment (or .env.production.local) and build again.",
-    );
-  }
-}
-
 export default function config(phase: string): NextConfig {
+  Object.assign(process.env, previewBuildOverrides(process.env));
   // `next typegen` loads this config in the same phase but builds nothing,
   // so the check is limited to an actual `next build`.
   if (phase === PHASE_PRODUCTION_BUILD && process.argv.includes("build")) {
-    checkBuildEnv();
+    const errors = buildOriginErrors(process.env);
+    if (errors.length > 0) throw new Error(`Invalid build configuration:\n${errors.join("\n")}`);
   }
 
+  const showcase = resolveSiteMode(process.env.ZARIFY_MODE) === "showcase";
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5097";
-  const apiOrigin = new URL(apiUrl).origin;
+  const apiOrigin = showcase ? "" : new URL(apiUrl).origin;
 
   // A baseline Content-Security-Policy that the site works under as built:
   // every script, style, image and font is served from our own origin
@@ -54,7 +32,7 @@ export default function config(phase: string): NextConfig {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self' ${apiOrigin}${isDev ? " ws: wss:" : ""}`,
+    `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""}${isDev ? " ws: wss:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -91,8 +69,9 @@ export default function config(phase: string): NextConfig {
 
   return {
     poweredByHeader: false,
+    env: { ZARIFY_BUILD_MODE: showcase ? "showcase" : "app" },
     async rewrites() {
-      return devApiProxy ? [{ source: "/api/:path*", destination: `${devApiProxy}/api/:path*` }] : [];
+      return !showcase && devApiProxy ? [{ source: "/api/:path*", destination: `${devApiProxy}/api/:path*` }] : [];
     },
     // `next dev` only serves its dev assets to localhost. To open the dev
     // server from a phone on the same network, list this machine's LAN
@@ -104,7 +83,7 @@ export default function config(phase: string): NextConfig {
       .filter(Boolean),
     async headers() {
       return [
-        { source: "/(.*)", headers: securityHeaders },
+        { source: "/(.*)", headers: [...securityHeaders, ...(process.env.VERCEL_ENV === "preview" ? noIndex : [])] },
         { source: "/davetiye/:path*", headers: noIndex },
         { source: "/davetiyem/:path*", headers: noIndex },
         { source: "/davetiyelerim/:path*", headers: noIndex },

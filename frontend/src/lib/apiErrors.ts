@@ -6,9 +6,18 @@
 export type Lang = "tr" | "en";
 
 const MESSAGES: Record<string, Record<Lang, string>> = {
+  MFA_REQUIRED: { tr: "Yönetici erişimi için yeniden giriş yapıp MFA doğrulamasını tamamlayın.", en: "Sign in again and complete MFA for administrator access." },
+  MFA_CHALLENGE_INVALID: { tr: "Doğrulama adımı geçersiz veya süresi dolmuş. Yeniden giriş yapın.", en: "Verification expired. Sign in again." },
+  MFA_CODE_INVALID: { tr: "Kod geçersiz veya daha önce kullanılmış.", en: "The code is invalid or has already been used." },
+  MFA_LOCKED: { tr: "Çok fazla hatalı deneme. Beş dakika sonra yeniden giriş yapın.", en: "Too many failed attempts. Sign in again after five minutes." },
+  MFA_SETUP_NOT_ALLOWED: { tr: "Bu adımda MFA kurulumu yapılamaz.", en: "MFA setup is unavailable in this step." },
   // Auth
   INVALID_CREDENTIALS: { tr: "E-posta veya şifre hatalı.", en: "Incorrect email or password." },
   EMAIL_TAKEN: { tr: "Bu e-posta adresi zaten kayıtlı.", en: "This email address is already registered." },
+  EMAIL_VERIFICATION_REQUIRED: {
+    tr: "Sipariş vermek için e-posta adresinizi doğrulayın.",
+    en: "Verify your email address to place an order.",
+  },
   SESSION_EXPIRED: {
     tr: "Oturumunuz artık geçerli değil. Lütfen tekrar giriş yapın.",
     en: "Your session has expired. Please sign in again.",
@@ -30,6 +39,7 @@ const MESSAGES: Record<string, Record<Lang, string>> = {
 
   // Invitations and payment
   INVITATION_NOT_FOUND: { tr: "Davetiye bulunamadı.", en: "Invitation not found." },
+  INVITATION_EDIT_CONFLICT: { tr: "Davetiye başka bir yerde güncellendi. Sayfayı yenileyip son kayıtla değişikliklerinizi karşılaştırın.", en: "This invitation was updated elsewhere. Refresh and compare your changes with the latest saved version." },
   INVITATION_EXPIRED: { tr: "Bu davetiyenin yayın süresi doldu.", en: "This invitation is no longer online." },
   WEDDING_DATE_PAST: { tr: "Düğün tarihi bugünden önce olamaz.", en: "The wedding date can't be in the past." },
   CONTRACT_INVALID: {

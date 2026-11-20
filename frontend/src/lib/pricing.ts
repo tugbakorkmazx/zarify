@@ -14,6 +14,8 @@ export interface Retention {
 export interface Pricing {
   amountTry: number | null;
   currency: string;
+  contractVersion?: string | null;
+  localContractFallback?: boolean;
   /** How long a wedding's data is kept — see lib/legal retentionDefaults. */
   retention?: Retention;
 }

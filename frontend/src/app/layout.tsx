@@ -3,6 +3,8 @@ import { EB_Garamond, Gloock, Pinyon_Script } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/apiUrl";
 import "./globals.css";
+import { isShowcaseMode } from "@/lib/siteMode";
+import { ShowcaseProvider } from "@/components/ShowcaseProvider";
 
 // Magazine-cover display voice (see DESIGN.md). Single weight that reads
 // as bold at size.
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Zarify — Dijital Düğün Davetiyesi",
   description:
-    "Şablon seçin, bilgilerinizi girin; düğün davetiyesi sayfanız dakikalar içinde hazır olsun.",
+    isShowcaseMode() ? "Zarify’ın dijital davetiye tasarımlarını ve etkileşimli örneklerini keşfedin. Tanıtım sürümü; kayıt ve satış henüz açık değildir." : "Şablon seçin, bilgilerinizi girin; düğün davetiyesi sayfanız dakikalar içinde hazır olsun.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -43,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${gloock.variable} ${ebGaramond.variable} ${pinyonScript.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <I18nProvider initialLang="tr">{children}</I18nProvider>
+        <ShowcaseProvider showcase={isShowcaseMode()}><I18nProvider initialLang="tr">{children}</I18nProvider></ShowcaseProvider>
       </body>
     </html>
   );

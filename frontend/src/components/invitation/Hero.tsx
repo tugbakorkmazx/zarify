@@ -15,6 +15,8 @@ export function Hero({
   names,
   dateLine,
   venueLine,
+  folio,
+  invite,
 }: {
   eventDate: Date;
   /** Overrides the placeholder couple names / date / venue line once an
@@ -22,6 +24,8 @@ export function Hero({
   names?: string;
   dateLine?: string;
   venueLine?: string;
+  folio?: string;
+  invite?: string;
 }) {
   const { t } = useI18n();
   const shownNames = names ?? t.hero.names;
@@ -37,7 +41,7 @@ export function Hero({
       <header className="relative z-10 grid w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center">
         <span />
         <p className="apparatus text-sm text-paper/85">
-          {coupleInitials(shownNames)} · {t.hero.folio}
+          {coupleInitials(shownNames)} · {folio ?? t.hero.folio}
         </p>
         <div className="flex justify-end">
           <LanguageToggle tone="paper" />
@@ -49,7 +53,7 @@ export function Hero({
           <CoverCard
             as="h1"
             names={<CoupleNames names={shownNames} stacked />}
-            invite={t.hero.invite}
+            invite={invite ?? t.hero.invite}
             dateLine={dateLine ?? t.hero.dateLine}
             venueLine={venueLine ?? t.hero.venueLine}
             preload

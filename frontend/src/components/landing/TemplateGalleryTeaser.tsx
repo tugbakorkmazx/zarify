@@ -1,4 +1,6 @@
 "use client";
+import { showcaseCopy } from "@/lib/showcaseCopy";
+import { useShowcase } from "@/components/ShowcaseProvider";
 
 import Link from "next/link";
 import { templates } from "@/lib/templates";
@@ -8,8 +10,9 @@ import { DoubleRule } from "@/components/herbarium/DoubleRule";
 import { Reveal } from "./Reveal";
 
 export function TemplateGalleryTeaser() {
-  const { t } = useI18n();
-  const l = t.landing.templateTeaser;
+  const { t, lang } = useI18n();
+  const showcase = useShowcase();
+  const l = showcase ? { ...t.landing.templateTeaser, ...showcaseCopy[lang].teaser } : t.landing.templateTeaser;
 
   return (
     <section className="paper-ground relative overflow-hidden px-5 py-24 sm:px-10 sm:py-36">

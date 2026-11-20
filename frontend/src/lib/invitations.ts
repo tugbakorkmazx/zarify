@@ -11,6 +11,7 @@ export interface ScheduleItemDto {
 }
 
 export interface InvitationDto {
+  eventType?: string;
   id: string;
   slug: string;
   templateSlug: string;
@@ -63,6 +64,7 @@ export function isPaid(status: InvitationStatus): boolean {
 
 /** Everything an owner can set — the body of both create and update. */
 export interface InvitationFieldsInput {
+  eventType?: string;
   brideName: string;
   groomName: string;
   weddingDate: string;

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useShowcase } from "@/components/ShowcaseProvider";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { art } from "@/lib/art";
@@ -14,10 +15,18 @@ const NAV_LINK = "apparatus whitespace-nowrap text-sm text-paper/80 transition-c
  * dark veil, the wordmark centred between two short navs, and the
  * headline, body and both actions in ivory in the middle of the screen. */
 export function LandingHero() {
+  return useShowcase() ? <LandingHeroContent showcase /> : <AccountLandingHero />;
+}
+function AccountLandingHero() {
   const { user, logout } = useAuth();
-  const { t } = useI18n();
+  return <LandingHeroContent user={user} logout={logout} />;
+}
+function LandingHeroContent({ showcase = false, user = null, logout = () => {} }: {
+  showcase?: boolean; user?: ReturnType<typeof useAuth>["user"]; logout?: () => void;
+}) {
+  const { t, lang } = useI18n();
   const l = t.landing;
-  const startHref = user ? "/davetiye-bilgileri" : "/kayit";
+  const startHref = showcase ? "/sablonlar" : user ? "/davetiye-bilgileri" : "/kayit";
 
   // Pure CSS keyframes (see @keyframes hero-rise in globals.css), so the
   // cover reveals on first paint whether or not JS has hydrated yet.
@@ -53,7 +62,7 @@ export function LandingHero() {
         </Link>
 
         <nav className="flex items-center justify-end gap-3 sm:gap-5">
-          {user ? (
+          {!showcase && (user ? (
             <button type="button" onClick={logout} className={NAV_LINK}>
               {l.nav.logout}
             </button>
@@ -61,7 +70,7 @@ export function LandingHero() {
             <Link href="/giris" className={NAV_LINK}>
               {l.nav.login}
             </Link>
-          )}
+          ))}
           <LanguageToggle tone="paper" />
         </nav>
       </header>
@@ -77,11 +86,11 @@ export function LandingHero() {
           {l.hero.headline}
         </h1>
         <p className="mt-7 max-w-[46ch] font-body text-xl leading-relaxed text-paper/90" style={rise(2)}>
-          {l.hero.body}
+          {showcase ? (lang === "tr" ? "Özel günleriniz için tasarlanan dijital davetiyeleri keşfedin. Bu tanıtım sürümünde şablonları ve etkileşimli örneklerini inceleyebilirsiniz." : "Explore digital invitations designed for your special days. Browse templates and interactive samples in this preview release.") : l.hero.body}
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4" style={rise(3)}>
           <Link href={startHref} className={BUTTON_PRIMARY}>
-            {l.hero.ctaPrimary}
+            {showcase ? (lang === "tr" ? "Tasarımları Keşfet" : "Explore designs") : l.hero.ctaPrimary}
           </Link>
           <Link href="/sablonlar" className={BUTTON_SECONDARY_LIGHT}>
             {l.hero.ctaSecondary}

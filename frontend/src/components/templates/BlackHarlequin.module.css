@@ -1,0 +1,131 @@
+.ground {
+  background: #211d18;
+  color: #261d15;
+  font-family: var(--harlequin-serif), Georgia, serif;
+}
+
+.invitation {
+  container-type: inline-size;
+  background: #f4ecdb url("/black-harlequin/ivory-paper.png") top center / min(100%, 675px) auto;
+  overflow-wrap: anywhere;
+}
+
+.cover, .miniature {
+  display: grid;
+  place-items: center;
+  background-color: #f4ecdb;
+  background-image: url("/black-harlequin/harlequin-pattern-display.webp");
+  background-position: center top;
+  background-size: clamp(320px, 100%, 528px) auto;
+}
+
+.cover { padding: clamp(1.5rem, 5vw, 4rem) 1rem; }
+
+@supports (width: calc(100px / round(nearest, calc(100px / 88px), 1))) {
+  .cover {
+    --cover-padding: clamp(1.5rem, 5vw, 4rem);
+    --frame-width: min(calc((100cqw - 2rem) * 0.875), 386px);
+    --cover-core: calc(var(--frame-width) * 1697 / 1200 + 2 * var(--cover-padding));
+    /* The 1584px source spans six 264px diamonds and repeats vertically every 321.6px. */
+    --column-count: max(1, round(nearest, calc(100cqw / 88px), 1));
+    --diamond: calc(100cqw / var(--column-count));
+    --pattern-tile: calc(6 * var(--diamond));
+    --pattern-row: calc(var(--pattern-tile) * 321.6 / 1584);
+    --pattern-tip: calc(var(--pattern-row) / 2);
+    --pattern-body: round(up, var(--cover-core), var(--pattern-row));
+    --pattern-extra: calc(var(--pattern-body) + var(--pattern-tip) - var(--cover-core));
+    background: none;
+    position: relative;
+    isolation: isolate;
+    padding: calc(var(--cover-padding) + var(--pattern-extra) / 2) 1rem;
+  }
+
+  .cover::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    background: url("/black-harlequin/harlequin-pattern-display.webp") left top / var(--pattern-tile) auto repeat-x;
+    mask:
+      linear-gradient(#000, #000) left top / 100% calc(100% - var(--pattern-tip) + 1px) no-repeat,
+      url("/black-harlequin/harlequin-tip-mask.svg") left bottom / var(--diamond) var(--pattern-tip) repeat-x;
+  }
+
+}
+
+.frame { width: min(87.5%, 386px); position: relative; container-type: inline-size; }
+.frame > img { width: 100%; height: auto; display: block; object-fit: contain; filter: drop-shadow(0 3px 4px rgb(33 22 11 / 28%)); }
+.inscription {
+  font-family: var(--harlequin-serif), Georgia, serif;
+  position: absolute;
+  inset: 24% 23%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 3.2cqw;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.coverLabel {
+  font-size: 3.1cqw;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.coverNames {
+  display: grid;
+  justify-items: center;
+  gap: 1.1cqw;
+  width: 100%;
+}
+.coverNames > span {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 0.07em;
+  font: 400 17cqw / 0.92 var(--harlequin-cover-script), cursive;
+  text-wrap: balance;
+}
+.inscription .extendedScript > span { font-family: var(--font-pinyon), var(--harlequin-script), cursive; }
+.coverNames > .mediumName { font-size: 11cqw; }
+.coverNames > .longName { font-size: 7cqw; line-height: 1.05; }
+.coverNames > .extendedName { font-size: 5cqw; line-height: 1.08; }
+.inscription .divider { width: 31cqw; height: 4.7cqw; margin: 0; }
+.inscription time { font-size: 3.9cqw; font-weight: 400; line-height: 1.15; text-wrap: balance; }
+.miniature { aspect-ratio: 16 / 10; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.miniature .miniatureFrame { width: 40.7%; }
+
+.section {
+  padding: clamp(2rem, 7vw, 4rem) clamp(1.25rem, 7vw, 4rem);
+  text-align: center;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+.section + .section:not(.dark) { border-top: 1px solid #73614c42; }
+.section h2, .signature { font: 400 clamp(2rem, 7vw, 3.35rem) / 1.12 var(--harlequin-script), cursive; }
+.message { max-width: 31rem; margin: 0.9rem auto; white-space: pre-line; }
+.date { margin-block: 0.65rem; font-weight: 600; }
+.divider { display: block; width: min(100%, 20rem); height: 2.1rem; object-fit: cover; margin: 0.9rem auto; }
+.photographs { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1rem; align-items: end; max-width: 38rem; margin-inline: auto; padding-block: 0.75rem 1rem; }
+.photographs img { width: 100%; height: auto; object-fit: cover; }
+.photographs img:first-child { border: 0.35rem solid #fff9ec; box-shadow: 0 6px 15px #39291d30; }
+.photographs img:last-child { aspect-ratio: 4 / 5; border-radius: 50%; transform: translateY(0.75rem); }
+.dark { background: #211d18; color: #f7edda; }
+.countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 25rem; margin: 1.3rem auto 0; }
+.countdown div { display: flex; flex-direction: column-reverse; padding-inline: 0.2rem; }
+.countdown div + div { border-left: 1px solid #b29a72; }
+.countdown dt { font-size: 1rem; }
+.countdown dd { font-size: clamp(1.45rem, 5vw, 2.5rem); font-variant-numeric: tabular-nums; }
+.venue { margin-top: 1rem; font-size: 1.45rem; font-weight: 600; }
+.directions { display: inline-grid; place-items: center; min-height: 44px; border: 1px solid currentColor; padding: 0.35rem 1rem; }
+.directions:hover { background: #211d18; color: #f7edda; }
+.invitation :focus-visible { outline: 2px solid #652e31; outline-offset: 3px; }
+.schedule { margin: 1.35rem auto 0; max-width: 24rem; text-align: left; }
+.schedule li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); }
+.schedule li > div { padding: 0 0 0.9rem 1rem; border-left: 1px solid #856d4c; }
+.schedule li:last-child > div { padding-bottom: 0; }
+.schedule h3, .schedule time { font-weight: 600; }
+.closing .signature { margin-top: 1rem; }
